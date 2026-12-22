@@ -38,18 +38,18 @@ and so my fellow americans ask not what your country can do for you ask what you
 [unk] ask what what you can [unk] can do you ask what you can do [unk]
 ```
 
-Give `enable_limited_vocabulary` the language part of the tag, `"en"` and not `"en-US"`. `enable_full_vocabulary("en")` goes back to free speech. A phrase list needs a small model, because the [Vosk model list](https://alphacephei.com/vosk/models) says that the large ones have a fixed vocabulary.
+Give `enable_limited_vocabulary` the language part of the tag, `"en"` and not `"en-US"`. `enable_full_vocabulary("en")` goes back to free speech. A phrase list needs a model with a dynamic graph: most small models and the `lgraph` models. The other large models have a fixed vocabulary.
 
 ## Serve it over HTTP
 
-[ovos-stt-server](https://github.com/OpenVoiceOS/ovos-stt-server) serves any speech-to-text plugin. A small device can then use a large model on another machine.
+[ovos-stt-server](https://github.com/OpenVoiceOS/ovos-stt-server) serves any speech-to-text plugin. A small device can then use a large model on another machine. The server reads the model from the `stt` block in the `mycroft.conf` of that machine.
 
 ```bash
 uv pip install --prerelease=allow ovos-stt-http-server ovos-stt-plugin-vosk
 ovos-stt-server --engine ovos-stt-plugin-vosk --port 8080
 ```
 
-In a second terminal:
+In a second terminal, send 16 kHz, 16-bit mono audio. For another format, add `sample_rate` and `sample_width` to the URL:
 
 ```bash
 curl --data-binary @jfk.wav -H 'Content-Type: audio/wav' 'http://localhost:8080/stt?lang=en-US'

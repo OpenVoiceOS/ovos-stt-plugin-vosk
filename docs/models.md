@@ -19,7 +19,7 @@ Set `model` to one of these:
 
 Set `lang` to the language of the model when it differs from the language of the device.
 
-The Vosk project makes its small models for phones and the Raspberry Pi, and its large models for servers. A large model needs more memory and a longer download. The Vosk model list shows the size of each one.
+The Vosk project makes its small models for phones and the Raspberry Pi, and its large models for servers. A large model needs more memory and a longer download. The Vosk model list shows the size, the word error rate and the license of the models that it lists. It does not list every model of the table.
 
 ## Names that the plugin knows
 
@@ -31,6 +31,11 @@ The Vosk project makes its small models for phones and the Raspberry Pi, and its
 | Italian | `it` | `vosk-model-small-it-0.22.zip` | `vosk-model-it-0.22.zip` |
 | German | `de` | `vosk-model-small-de-0.15.zip` | `vosk-model-de-0.6.zip` |
 | Dutch | `nl` | `vosk-model-nl-spraakherkenning-0.6-lgraph.zip` | `vosk-model-nl-spraakherkenning-0.6.zip` |
+| Danish (da-DK) | none | none | none |
+| Kabyle (kab) | none | none | none |
+| Hindi (hi-IN) | none | none | none |
+| Bengali (bn-IN) | none | none | none |
+| Marwari (mwr) | none | none | none |
 | Arabic | `ar` | `vosk-model-ar-mgb2-0.4.zip` | none |
 | Catalan | `ca` | `vosk-model-small-ca-0.4.zip` | none |
 | Chinese | `cn` | `vosk-model-small-cn-0.3.zip` | `vosk-model-cn-0.1.zip` |
@@ -43,9 +48,13 @@ The Vosk project makes its small models for phones and the Raspberry Pi, and its
 | Turkish | `tr` | `vosk-model-small-tr-0.3.zip` | none |
 | Vietnamese | `vn` | `vosk-model-small-vn-0.3.zip` | none |
 
-Portuguese covers pt-PT and pt-BR, and Spanish covers es-CO, because the plugin uses the language part of the tag. The table has no model for da-DK, kab, hi-IN, bn-IN or mwr.
+Portuguese covers pt-PT and pt-BR, and Spanish covers es-CO, because the plugin uses the language part of the tag. A language with "none" has no model in the plugin.
 
 The defaults for Greek, Arabic, Tagalog and Dutch are not small models, so the first download takes longer.
+
+The default French, Dutch and Tagalog models have a non-commercial license (CC-BY-NC-SA).
+
+The large English model of the table makes more errors than the default small one, by the word error rates of the Vosk model list. For better English, set `model` to `"https://alphacephei.com/vosk/models/vosk-model-en-us-0.22.zip"` (about 1.9 GB).
 
 ## Languages that need the `model` key
 

@@ -15,6 +15,8 @@ An [OpenVoiceOS](https://github.com/OpenVoiceOS) speech-to-text plugin for [Vosk
 uv pip install --prerelease=allow ovos-stt-plugin-vosk
 ```
 
+The `vosk` package has wheels for Linux and Windows, and none for macOS.
+
 ## Configuration
 
 Add this block to `mycroft.conf`, then restart OpenVoiceOS:
@@ -41,7 +43,7 @@ Every key is optional:
 
 | Key | Default | Effect |
 | :--- | :--- | :--- |
-| `model` | the small model for `lang` | A model name from [Models](docs/models.md), a download URL, or the path of an unzipped model folder. |
+| `model` | the default model for `lang` | A model name from [Models](docs/models.md), a download URL, or the path of an unzipped model folder. |
 | `lang` | the `lang` of `mycroft.conf` | The language of the model. |
 | `verbose` | `false` | Streaming module only: writes each partial transcription to the log. |
 | `model_folder` | none | Old name of `model`. It wins when both are set. |
@@ -76,4 +78,4 @@ The [technical manual](https://openvoiceos.github.io/beta-technical-manual/stt-p
 
 ## License
 
-[Apache License 2.0](LICENSE). Each model has its own license, which the [Vosk model list](https://alphacephei.com/vosk/models) shows.
+[Apache License 2.0](LICENSE). Each model has its own license. The default French, Dutch and Tagalog models have a non-commercial license (CC-BY-NC-SA).

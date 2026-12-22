@@ -20,7 +20,7 @@ In `__init__.py`:
 ## Setup and test
 
 ```bash
-uv venv && uv pip install --prerelease=allow -e '.[test]'
+uv venv && uv pip install --python .venv/bin/python --prerelease=allow -e '.[test]'
 .venv/bin/python -m pytest test
 ```
 

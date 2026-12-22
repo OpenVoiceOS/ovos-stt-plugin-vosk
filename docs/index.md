@@ -27,7 +27,7 @@ Set the module in `mycroft.conf` and restart OpenVoiceOS:
 }
 ```
 
-The plugin downloads the small model for your language. The [README](../README.md#configuration) lists every config key.
+The plugin downloads the default model for your language. The [README](../README.md#configuration) lists every config key.
 
 ## Pages
 
