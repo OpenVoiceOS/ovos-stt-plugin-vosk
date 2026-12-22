@@ -1,55 +1,79 @@
-## Description
+# ovos-stt-plugin-vosk
+<!-- agent-hint
+covers: what the Vosk STT plugin does, how to install it, and every config key with its default
+source: ovos_stt_plugin_vosk/__init__.py, pyproject.toml
+generated: no
+verify: diff <(grep -oP '^\| `\K\w+(?=`)' README.md | sort) <(grep -oP 'config\.get\("\K\w+' ovos_stt_plugin_vosk/__init__.py | cat - <(echo lang) | sort -u) && sed -n '/^```json/,/^```/p' README.md | grep -v '^```' | python3 -m json.tool >/dev/null && grep -qxF "$(sed -n '/^```text/,/^```/p' README.md | grep -v '^```')" docs/python.md
+see: docs/index.md
+-->
 
-This plugin adds [Vosk](https://alphacephei.com/vosk/) speech-to-text support to OpenVoiceOS. It transcribes audio with a local Kaldi model, either after recording finishes or in real time as you speak.
+An [OpenVoiceOS](https://github.com/OpenVoiceOS) speech-to-text plugin for [Vosk](https://alphacephei.com/vosk/). It turns speech into text on your own device, with no cloud service. It can transcribe after the recording ends or while you speak.
 
 ## Install
 
-`pip install ovos-stt-plugin-vosk`
-
-Get official models from [alphacephei](https://alphacephei.com/vosk/models).
+```bash
+uv pip install --prerelease=allow ovos-stt-plugin-vosk
+```
 
 ## Configuration
 
-Give the plugin a Kaldi model. Point `model` at a local folder or a direct download URL.
+Add this block to `mycroft.conf`, then restart OpenVoiceOS:
 
 ```json
-  "stt": {
-    "module": "ovos-stt-plugin-vosk",
-    "ovos-stt-plugin-vosk": {
-        "model": "/path/to/unzipped/model/folder"
-    }
-  }
-```
-
-### Advanced configuration
-
-```json
+{
   "stt": {
     "module": "ovos-stt-plugin-vosk-streaming",
     "ovos-stt-plugin-vosk-streaming": {
-        "model": "http://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip",
-        "verbose": true
-    },
-    "ovos-stt-plugin-vosk": {
-        "model": "http://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip"
+      "model": "vosk-model-small-en-us-0.15.zip"
     }
   }
+}
 ```
 
-`ovos-stt-plugin-vosk` runs regular STT. Transcription happens after recording finishes.
+The package has two plugins. The config section has the same name as the module.
 
-`ovos-stt-plugin-vosk-streaming` runs streaming STT. Transcription happens in real time.
+| Module | When it transcribes |
+| :--- | :--- |
+| `ovos-stt-plugin-vosk` | after the recording ends |
+| `ovos-stt-plugin-vosk-streaming` | while you speak |
 
-`verbose` prints partial transcriptions.
+Every key is optional:
 
-`model` sets the full path or direct download URL for the model.
+| Key | Default | Effect |
+| :--- | :--- | :--- |
+| `model` | the small model for `lang` | A model name from [Models](docs/models.md), a download URL, or the path of an unzipped model folder. |
+| `lang` | the `lang` of `mycroft.conf` | The language of the model. |
+| `verbose` | `false` | Streaming module only: writes each partial transcription to the log. |
+| `model_folder` | none | Old name of `model`. It wins when both are set. |
 
-`lang` is optional. If you do not set `model`, the plugin downloads a default small model for this language, if one exists.
+The plugin downloads a model on the first start and keeps it in `~/.local/share/vosk`. After that it works offline. Chinese, Greek and Vietnamese need the `model` key: see [Models](docs/models.md#languages-that-need-the-model-key).
 
-## Docker
+## Example
 
-Use this plugin together with [ovos-stt-http-server](https://github.com/OpenVoiceOS/ovos-stt-http-server).
+From a clone of this repository, which has the sample `jfk.wav`:
 
-```bash
-docker run -p 8080:8080 ghcr.io/openvoiceos/vosk-stt-http-server:master
+```python
+from ovos_plugin_manager.utils.audio import AudioData
+from ovos_stt_plugin_vosk import VoskKaldiSTT
+
+stt = VoskKaldiSTT({"lang": "en-US"})
+print(stt.execute(AudioData.from_file("jfk.wav"), "en-US"))
 ```
+
+```text
+and so my fellow americans ask not what your country can do for you ask what you can do for your country
+```
+
+## Documentation
+
+| Page | What you get there |
+| :--- | :--- |
+| [Overview](docs/index.md) | the reading order of the docs |
+| [Models](docs/models.md) | the default and the large model for each language, and how to pick one |
+| [Python and HTTP](docs/python.md) | streaming, a fixed list of phrases, and a transcription server |
+
+The [technical manual](https://openvoiceos.github.io/beta-technical-manual/stt-plugins/) compares the OpenVoiceOS speech-to-text plugins.
+
+## License
+
+[Apache License 2.0](LICENSE). Each model has its own license, which the [Vosk model list](https://alphacephei.com/vosk/models) shows.

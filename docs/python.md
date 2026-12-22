@@ -1,0 +1,63 @@
+# Python and HTTP
+<!-- agent-hint
+covers: how to stream audio, limit recognition to fixed phrases, and serve the plugin over HTTP
+source: ovos_stt_plugin_vosk/__init__.py:VoskKaldiSTT, ovos_stt_plugin_vosk/__init__.py:VoskKaldiStreamingSTT
+generated: no
+verify: diff <(sed -n '/^```text/,/^```/p' docs/python.md | grep -v '^```' | head -2) <(sed -n '/^```python/,/^```/p' docs/python.md | grep -v '^```' | python - 2>/dev/null)
+see: models.md
+-->
+
+This page shows how to use the plugin outside the OpenVoiceOS listener. Run the examples from a clone of this repository, which has the sample `jfk.wav`.
+
+## Stream audio
+
+`VoskKaldiStreamingSTT` transcribes while the audio arrives. `VoskKaldiSTT` can also listen for a fixed list of phrases, which helps when you expect a short command. `[unk]` stands for any other word.
+
+```python
+from ovos_plugin_manager.utils.audio import AudioData
+from ovos_stt_plugin_vosk import VoskKaldiSTT, VoskKaldiStreamingSTT
+from ovos_utils.log import LOG
+
+LOG.set_level("ERROR")
+audio = AudioData.from_file("jfk.wav")
+
+stream = VoskKaldiStreamingSTT({"lang": "en-US"})
+stream.stream_start("en-US")
+pcm = audio.get_raw_data(16000, 2)  # 16 kHz, 16-bit, mono
+for i in range(0, len(pcm), 8000):
+    stream.stream_data(pcm[i:i + 8000])
+print(stream.stream_stop())
+
+stt = VoskKaldiSTT({"lang": "en-US"})
+stt.enable_limited_vocabulary(["ask what you can do", "[unk]"], "en")
+print(stt.execute(audio, "en-US"))
+```
+
+```text
+and so my fellow americans ask not what your country can do for you ask what you can do for your country
+[unk] ask what what you can [unk] can do you ask what you can do [unk]
+```
+
+Give `enable_limited_vocabulary` the language part of the tag, `"en"` and not `"en-US"`. `enable_full_vocabulary("en")` goes back to free speech. A phrase list needs a small model, because the [Vosk model list](https://alphacephei.com/vosk/models) says that the large ones have a fixed vocabulary.
+
+## Serve it over HTTP
+
+[ovos-stt-server](https://github.com/OpenVoiceOS/ovos-stt-server) serves any speech-to-text plugin. A small device can then use a large model on another machine.
+
+```bash
+uv pip install --prerelease=allow ovos-stt-http-server ovos-stt-plugin-vosk
+ovos-stt-server --engine ovos-stt-plugin-vosk --port 8080
+```
+
+In a second terminal:
+
+```bash
+curl --data-binary @jfk.wav -H 'Content-Type: audio/wav' 'http://localhost:8080/stt?lang=en-US'
+```
+
+```text
+and so my fellow americans ask not what your country can do for you ask what you can do for your country
+```
+
+---
+[← Models](models.md) · [Home](index.md)
