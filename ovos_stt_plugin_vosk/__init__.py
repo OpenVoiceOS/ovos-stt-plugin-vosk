@@ -425,7 +425,7 @@ def download_extract_tar(tar_url, folder, tar_filename='',
         download(tar_url, tar_filename, session=session)
 
     with tarfile.open(tar_filename) as tar:
-        tar.extractall(path=folder)
+        tar.extractall(path=folder, filter="data")
 
     if skill_folder_name:
         with tarfile.open(tar_filename) as tar:
