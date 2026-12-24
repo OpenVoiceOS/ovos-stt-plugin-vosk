@@ -14,7 +14,7 @@ This page helps you pick a model. With no `model` key, the plugin uses the defau
 Set `model` to one of these:
 
 1. A name from the table below, such as `"vosk-model-en-us-aspire-0.2.zip"`.
-2. The download URL of any model in the [Vosk model list](https://alphacephei.com/vosk/models). Use this for a language that the table does not have, such as Hindi.
+2. The download URL of any model in the [Vosk model list](https://alphacephei.com/vosk/models). Use this for a language that has no model in the table, such as Hindi.
 3. The path of an unzipped model folder. Use this for a device with no internet.
 
 Set `lang` to the language of the model when it differs from the language of the device. The `model` key serves only that language: a request in another language uses the default model of that language.
