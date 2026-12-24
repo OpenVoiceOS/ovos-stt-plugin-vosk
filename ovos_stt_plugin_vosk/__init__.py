@@ -23,15 +23,15 @@ _BASE_URL = "https://alphacephei.com/vosk/models"
 LANG2MODEL = {
     "en": "vosk-model-small-en-us-0.15.zip",
     "en-in": "vosk-model-small-en-in-0.4.zip",
-    "cn": "vosk-model-small-cn-0.3.zip",
+    "zh": "vosk-model-small-cn-0.3.zip",
     "ru": "vosk-model-small-ru-0.15.zip",
     "fr": "vosk-model-small-fr-pguyot-0.3.zip",
     "de": "vosk-model-small-de-0.15.zip",
     "es": "vosk-model-small-es-0.3.zip",
     "pt": "vosk-model-small-pt-0.3.zip",
-    "gr": "vosk-model-el-gr-0.7.zip",
+    "el": "vosk-model-el-gr-0.7.zip",
     "tr": "vosk-model-small-tr-0.3.zip",
-    "vn": "vosk-model-small-vn-0.3.zip",
+    "vi": "vosk-model-small-vn-0.3.zip",
     "it": "vosk-model-small-it-0.22.zip",
     "nl": "vosk-model-nl-spraakherkenning-0.6-lgraph.zip",
     "ca": "vosk-model-small-ca-0.4.zip",
@@ -42,7 +42,7 @@ LANG2MODEL = {
 LANG2BIGMODEL = {
     "en": "vosk-model-en-us-aspire-0.2.zip",
     "en-in": "vosk-model-en-in-0.4.zip",
-    "cn": "vosk-model-cn-0.1.zip",
+    "zh": "vosk-model-cn-0.1.zip",
     "ru": "vosk-model-ru-0.10.zip",
     "fr": "kaldi-generic-fr-tdnn_f-r20191016.tar.xz",
     "de": "vosk-model-de-0.6.zip",
@@ -51,6 +51,18 @@ LANG2BIGMODEL = {
     "it": "vosk-model-it-0.22.zip"
 
 }
+# country codes that a config file can hold
+LANG_ALIASES = {"cn": "zh", "gr": "el", "vn": "vi"}
+
+
+def model_lang(lang: str) -> str:
+    """The key of LANG2MODEL for a language tag: the tag if it has its own model, else its language."""
+    lang = lang.lower()
+    if lang not in LANG2MODEL:
+        lang = lang.split("-")[0]
+    return LANG_ALIASES.get(lang, lang)
+
+
 MODEL2URL = {
     m: f"{_BASE_URL}/{m}"
     for m in list(LANG2MODEL.values()) + list(LANG2BIGMODEL.values())
@@ -77,7 +89,7 @@ class ModelContainer:
         Get the Kaldi recognizer for the specified language, ensuring the language model is loaded.
 
         Parameters:
-            lang (str): Language code (region suffix allowed, e.g. "en-US"); the region is stripped and only the base language is used.
+            lang (str): Language tag, e.g. "en-US".
 
         Returns:
             KaldiRecognizer: The Kaldi engine configured for the normalized language.
@@ -85,7 +97,7 @@ class ModelContainer:
         Raises:
             ValueError: If the language is not supported or its model cannot be resolved/loaded.
         """
-        lang = lang.split("-")[0].lower()
+        lang = model_lang(lang)
         self.load_language(lang)
         return self.engines[lang]
 
@@ -129,6 +141,7 @@ class ModelContainer:
             words (Sequence[str] or dict): The vocabulary or grammar to restrict recognition to. Can be a list of words or a JSON-serializable grammar structure.
             lang (str): Language code identifying which loaded model/recognizer to replace.
         """
+        lang = model_lang(lang)
         model_path = self.models[lang]
         self.engines[lang] = KaldiRecognizer(KaldiModel(model_path), self.sample_rate, json.dumps(words))
 
@@ -141,6 +154,7 @@ class ModelContainer:
         Parameters:
             lang (str): Language code whose model has been loaded and should be used to create the recognizer.
         """
+        lang = model_lang(lang)
         model_path = self.models[lang]
         self.engines[lang] = KaldiRecognizer(KaldiModel(model_path), self.sample_rate)
 
@@ -148,15 +162,15 @@ class ModelContainer:
         """
         Load a Kaldi model for the given language and initialize its recognizer.
 
-        The language code is normalized to its base (e.g., "en-US" -> "en") and stored with the model path.
+        The model path is stored under the key that `model_lang` gives.
         If a valid model_path is provided, a KaldiRecognizer is created for that language using the instance's sample_rate.
         Raises FileNotFoundError if model_path is not provided or falsy.
 
         Parameters:
             model_path (str): Filesystem path to the Kaldi model directory.
-            lang (str): Language code; only the primary subtag (before '-') is used.
+            lang (str): Language tag, e.g. "en-US".
         """
-        lang = lang.split("-")[0].lower()
+        lang = model_lang(lang)
         self.models[lang] = model_path
         if model_path:
             self.engines[lang] = KaldiRecognizer(KaldiModel(model_path), self.sample_rate)
@@ -164,20 +178,18 @@ class ModelContainer:
             raise FileNotFoundError
 
     def load_language(self, lang):
-        lang = lang.split("-")[0].lower()
+        lang = model_lang(lang)
         if lang in self.engines:
             return
         model_path = self.download_language(lang)
         self.load_model(model_path, lang)
 
     def unload_language(self, lang):
-        if lang in self.engines:
-            del self.engines[lang]
-            self.engines.pop(lang)
+        self.engines.pop(model_lang(lang), None)
 
     @staticmethod
     def download_language(lang):
-        lang = lang.split("-")[0].lower()
+        lang = model_lang(lang)
         model_path = ModelContainer.lang2modelurl(lang)
         if model_path and model_path.startswith("http"):
             model_path = ModelContainer.download_model(model_path)
@@ -217,7 +229,7 @@ class ModelContainer:
         Resolve a language code to the corresponding Vosk model download URL.
 
         Parameters:
-        	lang (str): Language code (e.g., "en" or "en-US"); regional variants are normalized to their base language.
+        	lang (str): Language tag, e.g. "en" or "en-US".
 
         Returns:
         	model_url (str): The full download URL for the model corresponding to the resolved language.
@@ -225,9 +237,7 @@ class ModelContainer:
         Raises:
         	ValueError: If the language is not supported.
         """
-        lang_norm = lang.lower()
-        lang_norm = lang_norm if lang_norm in LANG2MODEL else lang_norm.split("-")[0]
-        model_id = LANG2MODEL.get(lang_norm)
+        model_id = LANG2MODEL.get(model_lang(lang))
         if model_id:
             return MODEL2URL[model_id]
         raise ValueError(f"unsupported language: {lang}")
