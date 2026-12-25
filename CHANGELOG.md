@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.8a3](https://github.com/OpenVoiceOS/ovos-stt-plugin-vosk/tree/0.2.8a3) (2026-12-25)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-stt-plugin-vosk/compare/0.2.8a2...0.2.8a3)
+
+**Merged pull requests:**
+
+- docs: README, docs index, navigation and agent hints [\#43](https://github.com/OpenVoiceOS/ovos-stt-plugin-vosk/pull/43) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.8a2](https://github.com/OpenVoiceOS/ovos-stt-plugin-vosk/tree/0.2.8a2) (2026-08-01)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-stt-plugin-vosk/compare/0.2.8a1...0.2.8a2)
